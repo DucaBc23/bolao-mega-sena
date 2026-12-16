@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolão Mega-Sena</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef1f4);--mut:light-dark(#5b6470,#9aa4b0);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f5f7f8,#161b22);--g:#209869;--gd:light-dark(#157a52,#3fcf8e);--y:#ffb400;--r:#e6261f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,textarea,select{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--g);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;padding:36px 20px 40px;align-items:center}
+.hero h1{font-size:clamp(34px,5.5vw,52px);font-weight:800}
+.hero p{margin:10px 0 0;opacity:.92}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:600}
+.meta span{white-space:nowrap}
+.pix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.pix code{background:rgba(0,0,0,.18);padding:8px 12px;border-radius:8px;font-family:inherit;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.pix button{background:#fff;color:#0d5a3c}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin-top:24px}
+.big b{display:block;font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1}
+.big small{opacity:.9}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .5s}
+.volante{background:#fff;color:#209869;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.volante h3{font-size:15px;color:#555;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.grid span{aspect-ratio:1;display:grid;place-items:center;border:1.5px solid #9fd6bd;border-radius:6px;font-size:13px;font-weight:600}
+.grid span.on{background:#209869;border-color:#209869;color:#fff}
+.grid span.hit{background:var(--y);border-color:var(--y);color:#111}
+.grid span.res{border-color:#e6261f;border-width:2.5px}
+main .wrap{padding-top:28px;padding-bottom:48px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1 1 220px;width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+h2{font-size:28px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 16px}
+ol#lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ol#lista li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.n{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
+.nm{font-weight:600}
+.nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.nm a{color:var(--gd);font-weight:600}
+.st{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ok{color:var(--gd);font-weight:800;white-space:nowrap}
+.pay{background:var(--g);color:#fff}
+.ghost{background:transparent;color:var(--mut);border:1.5px solid var(--line)}
+.ghost.warn{color:var(--r);border-color:var(--r)}
+section.box{background:var(--card);border-radius:16px;padding:20px;margin-bottom:20px}
+section.box h2{font-size:22px}
+.jogo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ball{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:14px}
+.ball.hit{background:var(--y);color:#111}
+.tag{font-size:13px;font-weight:800;margin-left:auto;color:var(--mut)}
+.tag.win{color:var(--gd)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row input{flex:1 1 180px;width:auto}
+.row button,.box>button{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.msg{min-height:1.4em;font-size:14px;color:var(--gd);margin-top:6px}
+.msg.err{color:var(--r)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{padding:22px}
+dialog h3{font-size:24px;font-weight:800}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:6px}
+.drop img{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+textarea#wa{min-height:140px;margin-top:10px;display:none}
+#status{font-size:14px;color:var(--mut);margin:0 0 10px}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.volante{max-width:420px}}
+@media(max-width:480px){ol#lista li{grid-template-columns:2em minmax(0,1fr)}.st{grid-column:2;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.admin-only{display:none}body.admin .admin-only{display:revert}
+#setup{background:#fff3cd;color:#5c4400;padding:14px 20px;font-weight:600}
+.vote{background:var(--y);color:#111}
+.mini{display:inline-flex;gap:4px;margin-left:2px;vertical-align:middle}
+.mini b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--y);color:#111;font-size:11px;font-weight:800}
+.aviso{border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px;margin:0 0 12px}
+.aviso.on{background:light-dark(#e3f5ec,#10301f);color:var(--gd)}
+.aviso.off{background:light-dark(#fde8e7,#3a1614);color:var(--r)}
+.rank{display:grid;gap:4px;margin:10px 0}
+.rank div{display:grid;grid-template-columns:2.4em 30px minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.rank .pos{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.rank .ball{width:30px;height:30px;font-size:12px;background:var(--line);color:var(--ink)}
+.rank .top .ball{background:var(--y);color:#111}
+.rank .trk{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.rank .trk i{display:block;height:100%;background:var(--mut)}
+.rank .top .trk i{background:var(--g)}
+.rank .q{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.rank .corte{border-top:2px dashed var(--y);margin:4px 0;display:block;height:0}
+.pick{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.pick button{min-height:36px;padding:0;border-radius:8px;background:transparent;color:var(--gd);border:1.5px solid var(--line);font-size:14px}
+.pick button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
+.pick button:disabled{opacity:.35;cursor:not-allowed}
+.codigo{font-size:clamp(34px,10vw,46px);font-weight:800;letter-spacing:.12em;text-align:center;background:var(--y);color:#111;border-radius:14px;padding:14px 8px;margin:12px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.recibo{text-align:center}
+.recibo p{margin:6px 0}
+.ip{font-size:13px;color:var(--mut);margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.ua{font-size:13px;color:var(--mut);max-width:220px;overflow-wrap:anywhere}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div id="setup" hidden>Página ainda não conectada ao banco de dados: preencha SUPABASE_URL e SUPABASE_KEY no início do script (veja o LEIAME).</div>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1 id="titulo">Bolão Mega-Sena</h1>
+      <p>Encontre seu nome, toque em <b>Paguei</b> e anexe o comprovante do PIX. Depois, toque em <b>Votar</b> e escolha seus 3 números.</p>
+      <div class="meta"><span id="mValor">Cota: a definir</span><span id="mSorteio"></span><span id="mConc"></span></div>
+      <div class="pix" id="pixBox" hidden><span>PIX:</span><code id="pixKey"></code><button type="button" id="copyPix">Copiar chave</button></div>
+      <div class="big">
+        <div><b id="kPagos">–</b><small id="kPagosL">pagaram</small></div>
+        <div><b id="kFalta">–</b><small>faltam</small></div>
+        <div><b id="kTotal">–</b><small>arrecadado</small></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barra"></i></div>
+    </div>
+    <div class="volante" aria-label="Volante com os números jogados">
+      <h3><span id="volTit">Volante do bolão</span><span id="volLeg"></span></h3>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</header>
+
+<main><div class="wrap">
+  <p id="status">Carregando…</p>
+  <div class="cols">
+    <div>
+      <h2>Participantes</h2>
+      <p class="sub">✅ = pagamento registrado. Os comprovantes ficam visíveis para o grupo.</p>
+      <div class="tools">
+        <input id="busca" type="search" placeholder="Buscar nome" aria-label="Buscar nome">
+        <div class="chips" role="group" aria-label="Filtro">
+          <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-f="pend" aria-pressed="false">Pendentes</button>
+          <button type="button" data-f="pagos" aria-pressed="false">Pagos</button>
+        </div>
+      </div>
+      <ol id="lista"></ol>
+    </div>
+
+    <aside>
+      <section class="box">
+        <h2>WhatsApp</h2>
+        <p class="sub">Lista atualizada com ✅ para colar no grupo.</p>
+        <button type="button" id="copyWa">Copiar lista</button>
+        <div class="msg" id="waMsg"></div>
+        <textarea id="wa" readonly aria-label="Lista para WhatsApp"></textarea>
+      </section>
+
+      <section class="box" id="votacao">
+        <h2>Votação dos números</h2>
+        <p class="aviso" id="vAviso">Carregando a votação…</p>
+        <p class="sub">Quem já pagou escolhe 3 números. Os 12 mais votados entram no volante principal. Em caso de empate, vale o menor número.</p>
+        <p class="note" id="vConta"></p>
+        <div class="rank" id="ranking"></div>
+        <p class="ip">O IP e o navegador de quem vota ficam registrados e só o organizador os vê. Servem para conferir votos em caso de dúvida.</p>
+
+        <h3 style="font-size:17px;margin-top:18px">Conferir um código</h3>
+        <label for="cfPessoa">Participante</label>
+        <select id="cfPessoa"></select>
+        <label for="cfCodigo">Código de comprovação</label>
+        <div class="row"><input id="cfCodigo" placeholder="ex.: K7M2Q9XA" autocapitalize="characters" autocomplete="off" maxlength="12"><button type="button" id="cfOk">Conferir</button></div>
+        <div class="msg" id="cfMsg"></div>
+      </section>
+
+      <section class="box">
+        <h2>Jogos do bolão</h2>
+        <div id="jogos"><p class="note">Nenhum jogo cadastrado ainda.</p></div>
+        <div id="premioBox"></div>
+      </section>
+
+      <section class="box">
+        <details id="org">
+          <summary>Organização do bolão</summary>
+          <div id="login">
+            <label for="senha">Senha do organizador</label>
+            <div class="row"><input id="senha" type="password" autocomplete="current-password"><button type="button" id="entrar">Entrar</button></div>
+            <div class="msg" id="loginMsg"></div>
+          </div>
+          <div class="admin-only">
+            <label for="cTitulo">Nome do bolão</label><input id="cTitulo">
+            <label for="cValor">Valor da cota (R$)</label><input id="cValor" type="number" min="0" step="0.01" inputmode="decimal">
+            <label for="cPix">Chave PIX</label><input id="cPix">
+            <label for="cSorteio">Data do sorteio</label><input id="cSorteio" type="date">
+            <label for="cConc">Concurso</label><input id="cConc" placeholder="ex.: 2950">
+            <label for="cPremio">Prêmio recebido (R$), após o sorteio</label><input id="cPremio" type="number" min="0" step="0.01" inputmode="decimal">
+            <label for="cRes">Números sorteados</label><input id="cRes" placeholder="ex.: 04 15 22 38 41 57" inputmode="numeric">
+            <div class="row"><button type="button" id="salvaCfg">Salvar</button></div>
+            <div class="msg" id="cfgMsg"></div>
+
+            <label for="novoJogo">Adicionar jogo (6 a 20 números)</label>
+            <div class="row"><input id="novoJogo" placeholder="ex.: 03 11 19 27 44 58" inputmode="numeric"><button type="button" id="addJogo">Adicionar</button></div>
+            <div class="msg" id="jogoMsg"></div>
+
+            <label for="novoNome">Adicionar participante</label>
+            <div class="row"><input id="novoNome" placeholder="Nome"><button type="button" id="addNome">Adicionar</button></div>
+            <div class="msg" id="nomeMsg"></div>
+            <h3 style="font-size:17px;margin-top:22px">Votação</h3>
+            <p class="note" id="aVotStatus"></p>
+            <div class="row">
+              <button type="button" id="aToggle">Encerrar votação</button>
+              <button type="button" id="aTop12" class="pay">Usar os 12 mais votados</button>
+            </div>
+            <div class="msg" id="votMsg"></div>
+            <div class="row"><button type="button" class="ghost" id="aRegistro">Ver registro dos votos</button></div>
+            <div id="registro"></div>
+
+            <div class="row" style="margin-top:22px"><button type="button" class="ghost" id="sair">Sair do modo organizador</button></div>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div></main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dNome">Nome</h3>
+    <p class="sub" id="dSub">Confirme seu pagamento e anexe o comprovante.</p>
+    <label for="dFile">Comprovante (foto, print ou PDF, até 10 MB)</label>
+    <div class="drop"><input id="dFile" type="file" accept="image/*,application/pdf"><div id="prev"></div></div>
+    <label for="dObs">Observação (opcional)</label>
+    <input id="dObs" placeholder="ex.: paguei pelo Nubank às 14h">
+    <div class="msg" id="dMsg"></div>
+    <div class="acts">
+      <button type="button" class="ghost" id="dCancel">Cancelar</button>
+      <button type="submit" class="pay" id="dOk">Confirmar pagamento</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgV">
+  <form method="dialog" id="vForm">
+    <div id="vEscolha">
+      <h3 id="vNome">Nome</h3>
+      <p class="sub" style="margin:4px 0 0">Escolha exatamente 3 números. O voto não pode ser alterado depois.</p>
+      <p class="note" id="vSel" style="font-size:16px;color:var(--ink);font-weight:700">0 de 3 escolhidos</p>
+      <div class="pick" id="pick" role="group" aria-label="Escolha 3 números"></div>
+      <p class="ip">Ao votar, seu IP e navegador ficam registrados (visíveis só para o organizador).</p>
+      <div class="msg" id="vMsg"></div>
+      <div class="acts">
+        <button type="button" class="ghost" id="vCancel">Cancelar</button>
+        <button type="submit" class="vote" id="vOk" disabled>Confirmar voto</button>
+      </div>
+    </div>
+    <div id="vRecibo" class="recibo" hidden>
+      <h3>Voto registrado ✅</h3>
+      <p id="rNome" style="font-weight:700"></p>
+      <p><span class="mini" id="rNums"></span></p>
+      <p>Seu código de comprovação:</p>
+      <div class="codigo" id="rCodigo"></div>
+      <p id="rData" class="note" style="font-size:15px"></p>
+      <p style="font-weight:700">Tire um print desta tela e guarde o código. Ele prova que este voto é seu.</p>
+      <div class="msg" id="rMsg"></div>
+      <div class="acts" style="justify-content:center">
+        <button type="button" class="ghost" id="rCopiar">Copiar código</button>
+        <button type="button" class="pay" id="rFechar">Fechar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase (Project Settings > API) =====
+const SUPABASE_URL = 'https://injiyurtdecynbvghisr.supabase.co';   // ex.: https://abcdefgh.supabase.co
+const SUPABASE_KEY = 'sb_publishable_sT6JzeVMa4wx2BLG6gylzA_ucOKf2A3';   // chave "anon public" (pode ficar no site, é pública)
+// ============================================================================================
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const nums=s=>[...new Set(String(s).match(/\d+/g)?.map(Number).filter(n=>n>=1&&n<=60)||[])].sort((a,b)=>a-b);
+const pad=n=>String(n).padStart(2,'0');
+const sem=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+let sb=null,ps=[],cfg={},jogos=[],votos={},filtro='todos',busca='',atual=null,senha='';
+const aberta=()=>cfg.votacao_aberta!==false;
+const bolas=a=>'<span class="mini">'+a.map(n=>'<b>'+pad(Number(n))+'</b>').join('')+'</span>';
+// ranking: [{n,v}] por votos desc, desempate pelo menor número
+function ranking(){const c={};Object.values(votos).forEach(v=>(v.nums||[]).forEach(n=>{n=Number(n);c[n]=(c[n]||0)+1}));return Object.entries(c).map(([n,v])=>({n:Number(n),v})).sort((a,b)=>b.v-a.v||a.n-b.n)}
+const top12=()=>ranking().slice(0,12).map(r=>r.n).sort((a,b)=>a-b);
+try{senha=sessionStorage.getItem('bolao-senha')||''}catch{}
+
+function msg(el,t,err){const m=$(el);m.textContent=t;m.classList.toggle('err',!!err)}
+const urlComp=p=>sb.storage.from('comprovantes').getPublicUrl(p).data.publicUrl;
+
+function render(){
+  const total=ps.length,np=ps.filter(p=>p.pago).length,valor=Number(cfg.valor)||0;
+  $('titulo').textContent=cfg.titulo||'Bolão Mega-Sena';
+  document.title=cfg.titulo||'Bolão Mega-Sena';
+  $('mValor').textContent=valor?'Cota: '+brl(valor):'Cota: a definir';
+  if(cfg.sorteio){const[y,m,d]=cfg.sorteio.split('-');$('mSorteio').textContent='Sorteio: '+d+'/'+m+'/'+y}else $('mSorteio').textContent='';
+  $('mConc').textContent=cfg.concurso?'Concurso '+cfg.concurso:'';
+  $('pixBox').hidden=!cfg.pix;$('pixKey').textContent=cfg.pix||'';
+  $('kPagos').textContent=np;$('kPagosL').textContent='de '+total+' pagaram';
+  $('kFalta').textContent=total-np;
+  $('kTotal').textContent=valor?brl(np*valor):'–';
+  $('barra').style.width=(total?np/total*100:0)+'%';
+  const adm=document.body.classList.contains('admin');
+  const q=sem(busca);
+  const vis=ps.filter(p=>(filtro==='todos'||(filtro==='pagos')===p.pago)&&(!q||sem(p.nome).includes(q)));
+  $('lista').innerHTML=vis.map((p,i)=>{
+    let info='';
+    if(p.pago){
+      const bits=[p.comprovante?'<a href="'+esc(urlComp(p.comprovante))+'" target="_blank" rel="noopener">ver comprovante</a>':'sem comprovante'];
+      if(p.pago_em)bits.push(new Date(p.pago_em).toLocaleDateString('pt-BR'));
+      if(p.obs)bits.push(esc(p.obs));
+      if(votos[p.id])bits.push('votou '+bolas(votos[p.id].nums||[]));
+      info='<small>'+bits.join(' · ')+'</small>';
+    }
+    const acts=p.pago
+      ?(aberta()&&!votos[p.id]?'<button type="button" class="vote" data-a="vote" data-id="'+p.id+'">Votar</button>':'')+'<span class="ok">✅ Pago</span>'+(p.comprovante?'':'<button type="button" class="ghost" data-a="pay" data-id="'+p.id+'">Anexar</button>')+(adm?'<button type="button" class="ghost" data-a="undo" data-id="'+p.id+'">Desfazer</button>':'')
+      :'<button type="button" class="pay" data-a="pay" data-id="'+p.id+'">Paguei</button>';
+    return '<li><span class="n">'+p.n+'.</span><span class="nm">'+esc(p.nome)+info+'</span><span class="st">'+acts+'</span></li>';
+  }).join('')||'<li><span></span><span class="nm">Ninguém encontrado.</span></li>';
+  renderJogos(np);
+  renderVotacao(np);
+  $('wa').value=textoWa();
+}
+
+function renderJogos(np){
+  const res=nums(cfg.resultado||''),adm=document.body.classList.contains('admin'),prev=!jogos.length&&ranking().length>0;
+  const todos=new Set(prev?top12():jogos.flatMap(j=>j.nums||[]));
+  $('grid').innerHTML=Array.from({length:60},(_,i)=>{const n=i+1,on=todos.has(n),r=res.includes(n);return '<span class="'+(on&&r?'hit':on?'on':'')+(r?' res':'')+'">'+pad(n)+'</span>'}).join('');
+  $('volTit').textContent=prev?'Top 12 da votação'+(aberta()?' (parcial)':''):jogos.length?jogos.length+(jogos.length>1?' jogos':' jogo')+' · '+todos.size+' dezenas':'Volante do bolão';
+  $('volLeg').textContent=res.length?'amarelo = acerto':'';
+  $('jogos').innerHTML=jogos.length?jogos.map(j=>{
+    const h=(j.nums||[]).filter(n=>res.includes(n)).length;
+    const lab=!res.length?'':h>=6?'SENA!':h===5?'Quina':h===4?'Quadra':h+' acerto'+(h===1?'':'s');
+    return '<div class="jogo">'+(j.nums||[]).map(n=>'<span class="ball'+(res.includes(n)?' hit':'')+'">'+pad(n)+'</span>').join('')+'<span class="tag'+(h>=4?' win':'')+'">'+lab+'</span>'+(adm?'<button type="button" class="ghost" data-j="'+Number(j.id)+'" aria-label="Remover jogo">✕</button>':'')+'</div>';
+  }).join(''):'<p class="note">Nenhum jogo cadastrado ainda.</p>';
+  const pr=Number(cfg.premio)||0;
+  $('premioBox').innerHTML=pr&&np?'<p class="note" style="font-size:16px;color:var(--ink)">Prêmio '+brl(pr)+' ÷ '+np+' cotas pagas = <b>'+brl(pr/np)+'</b> por pessoa</p>':'';
+}
+
+function renderVotacao(np){
+  const ab=aberta(),r=ranking(),nv=Object.keys(votos).length,max=r[0]?.v||1;
+  $('vAviso').className='aviso '+(ab?'on':'off');
+  $('vAviso').textContent=ab?'Votação aberta: quem já pagou pode votar.':'Votação encerrada.';
+  $('vConta').textContent=nv+' de '+np+' participantes que pagaram já votaram.';
+  $('ranking').innerHTML=r.length?r.map((x,i)=>(i===12?'<span class="corte" aria-hidden="true"></span>':'')+'<div class="'+(i<12?'top':'')+'"><span class="pos">'+(i+1)+'º</span><span class="ball">'+pad(x.n)+'</span><span class="trk"><i style="width:'+(x.v/max*100)+'%"></i></span><span class="q">'+x.v+'</span></div>').join(''):'<p class="note">Nenhum voto ainda.</p>';
+  // opções do conferidor (quem votou), mantendo a escolha
+  const sel=$('cfPessoa'),cur=sel.value;
+  const op='<option value="">Escolha o nome</option>'+ps.filter(p=>votos[p.id]).map(p=>'<option value="'+p.id+'">'+p.n+'. '+esc(p.nome)+'</option>').join('');
+  if(sel.dataset.op!==op){sel.innerHTML=op;sel.dataset.op=op;sel.value=cur}
+  $('aVotStatus').textContent=(ab?'Votação aberta':'Votação encerrada')+' · '+nv+' votos · top 12 atual: '+(top12().map(pad).join(' ')||'—');
+  $('aToggle').textContent=ab?'Encerrar votação':'Reabrir votação';
+}
+
+function textoWa(){
+  const np=ps.filter(p=>p.pago).length;
+  return (cfg.titulo||'Bolão Mega-Sena')+' — confirmados:\n\n'+ps.map(p=>p.n+'. '+p.nome+(p.pago?' ✅':'')).join('\n')+'\n\n✅ = pago ('+np+'/'+ps.length+')';
+}
+
+async function carregar(){
+  const [a,b,c,d]=await Promise.all([
+    sb.from('participantes').select('*').order('ordem'),
+    sb.from('config').select('*').eq('id',1).maybeSingle(),
+    sb.from('jogos').select('*').order('criado'),
+    sb.from('votos').select('participante_id,nums,criado')
+  ]);
+  if(a.error||b.error||c.error||d.error){$('status').textContent='Não foi possível carregar os dados agora. Tentando de novo em instantes…';return}
+  ps=a.data.map((p,i)=>({...p,n:i+1}));cfg=b.data||{};jogos=c.data;
+  votos={};d.data.forEach(v=>votos[v.participante_id]=v);
+  $('status').textContent='';
+  preencheCfg();render();
+}
+
+function preencheCfg(){
+  const map={cTitulo:'titulo',cValor:'valor',cPix:'pix',cSorteio:'sorteio',cConc:'concurso',cPremio:'premio',cRes:'resultado'};
+  for(const[k,f]of Object.entries(map)){const el=$(k);if(document.activeElement!==el&&!el.dataset.sujo)el.value=cfg[f]??''}
+}
+document.querySelectorAll('.admin-only input').forEach(el=>el.addEventListener('input',()=>el.dataset.sujo='1'));
+
+// filtros
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{filtro=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+$('busca').addEventListener('input',e=>{busca=e.target.value;render()});
+
+// lista
+$('lista').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!sb)return;
+  const id=Number(b.dataset.id);
+  if(b.dataset.a==='pay')return abrir(id);
+  if(b.dataset.a==='vote')return abrirVoto(id);
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Desfazer';b.classList.remove('warn')}},3000);return}
+  const {error}=await sb.rpc('desfazer_pago',{p_senha:senha,p_id:id});
+  if(error)$('status').textContent='Não foi possível desfazer: '+error.message;
+  carregar();
+});
+
+// diálogo de pagamento
+const dlg=$('dlg');
+function abrir(id){
+  const p=ps.find(x=>x.id===id);if(!p)return;
+  atual=p;
+  $('dNome').textContent=p.nome;
+  $('dSub').textContent=p.pago?'Anexe o comprovante do pagamento.':'Confirme seu pagamento e anexe o comprovante.';
+  $('dFile').value='';$('prev').innerHTML='';$('dObs').value='';msg('dMsg','');
+  $('dOk').disabled=false;
+  dlg.showModal();
+}
+$('dCancel').addEventListener('click',()=>dlg.close());
+$('dFile').addEventListener('change',()=>{
+  const f=$('dFile').files[0];$('prev').innerHTML='';
+  if(f&&/^image\/(jpeg|png|webp|gif)$/.test(f.type)){const img=document.createElement('img');img.alt='Prévia do comprovante';img.src=URL.createObjectURL(f);$('prev').append(img)}
+  else if(f){const s=document.createElement('p');s.className='note';s.textContent=f.name;$('prev').append(s)}
+});
+$('dlgForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!sb)return;
+  const f=$('dFile').files[0],p=atual;
+  if(!f&&!confirmaSem){confirmaSem=true;msg('dMsg','Sem comprovante? Toque em Confirmar de novo para marcar mesmo assim.',1);return}
+  $('dOk').disabled=true;
+  try{
+    let path='';
+    if(f){
+      if(f.size>10*1024*1024)throw new Error('Arquivo muito grande (máx. 10 MB). Mande um print em vez da foto.');
+      msg('dMsg','Enviando comprovante…');
+      const ext=(f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
+      path=p.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+      const up=await sb.storage.from('comprovantes').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+      if(up.error)throw new Error('Falha ao enviar o arquivo: '+up.error.message);
+    }
+    msg('dMsg','Salvando…');
+    const {error}=await sb.rpc('marcar_pago',{p_id:p.id,p_comprovante:path,p_obs:$('dObs').value.trim()});
+    if(error)throw new Error(error.message);
+    dlg.close();carregar();
+  }catch(err){msg('dMsg',err.message||'Não deu certo. Tente de novo.',1);$('dOk').disabled=false}
+});
+let confirmaSem=false;
+dlg.addEventListener('close',()=>{confirmaSem=false});
+$('dFile').addEventListener('change',()=>{confirmaSem=false;msg('dMsg','')});
+
+// votação
+const dlgV=$('dlgV');let escolha=[],votante=null,enviando=false;
+$('pick').innerHTML=Array.from({length:60},(_,i)=>'<button type="button" data-n="'+(i+1)+'" aria-pressed="false">'+pad(i+1)+'</button>').join('');
+function pintaPick(){
+  $('pick').querySelectorAll('button').forEach(b=>{const on=escolha.includes(Number(b.dataset.n));b.setAttribute('aria-pressed',on);b.disabled=!on&&escolha.length>=3});
+  $('vSel').textContent=escolha.length+' de 3 escolhidos'+(escolha.length?': '+[...escolha].sort((a,b)=>a-b).map(pad).join(' · '):'');
+  $('vOk').disabled=escolha.length!==3||enviando;
+}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;const n=Number(b.dataset.n);escolha=escolha.includes(n)?escolha.filter(x=>x!==n):escolha.length<3?[...escolha,n]:escolha;msg('vMsg','');pintaPick()});
+function abrirVoto(id){
+  const p=ps.find(x=>x.id===id);if(!p)return;
+  votante=p;escolha=[];enviando=false;
+  $('vNome').textContent='Votar: '+p.nome;
+  $('vEscolha').hidden=false;$('vRecibo').hidden=true;msg('vMsg','');
+  pintaPick();dlgV.showModal();
+}
+$('vCancel').addEventListener('click',()=>dlgV.close());
+$('rFechar').addEventListener('click',()=>dlgV.close());
+$('vForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!sb||escolha.length!==3||enviando)return;
+  enviando=true;pintaPick();msg('vMsg','Registrando voto…');
+  const ns=[...escolha].sort((a,b)=>a-b);
+  const {data,error}=await sb.rpc('votar',{p_id:votante.id,p_nums:ns});
+  enviando=false;
+  if(error){msg('vMsg',error.message||'Não deu certo. Tente de novo.',1);pintaPick();carregar();return}
+  $('rNome').textContent=votante.nome;
+  $('rNums').innerHTML=ns.map(n=>'<b>'+pad(n)+'</b>').join('');
+  $('rCodigo').textContent=String(data||'');
+  $('rData').textContent='Votado em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'medium'});
+  msg('rMsg','');
+  $('vEscolha').hidden=true;$('vRecibo').hidden=false;
+  carregar();
+});
+$('rCopiar').addEventListener('click',async()=>{
+  const t='Bolão — voto de '+$('rNome').textContent+': '+[...$('rNums').children].map(b=>b.textContent).join(' ')+' · código '+$('rCodigo').textContent+' · '+$('rData').textContent;
+  try{await navigator.clipboard.writeText(t);msg('rMsg','Copiado. Cole numa conversa sua para guardar.')}catch{msg('rMsg','Não deu para copiar: tire um print.',1)}
+});
+$('cfOk').addEventListener('click',async()=>{
+  if(!sb)return;
+  const id=Number($('cfPessoa').value),cod=$('cfCodigo').value.trim().toUpperCase();
+  if(!id||!cod){msg('cfMsg','Escolha o participante e digite o código.',1);return}
+  const {data,error}=await sb.rpc('conferir_voto',{p_id:id,p_codigo:cod});
+  if(error){msg('cfMsg','Não foi possível conferir agora.',1);return}
+  const p=ps.find(x=>x.id===id);
+  msg('cfMsg',data?'✅ Código confere: voto de '+p.nome+' ('+(votos[id]?.nums||[]).map(pad).join(' · ')+').':'❌ Este código não corresponde ao voto de '+p.nome+'.',!data);
+});
+
+// whatsapp e pix
+$('copyWa').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(textoWa());msg('waMsg','Lista copiada. Cole no grupo.')}
+  catch{$('wa').style.display='block';$('wa').select();msg('waMsg','Selecione o texto abaixo e copie.')}
+});
+$('copyPix').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(cfg.pix||'');$('copyPix').textContent='Copiada!';setTimeout(()=>$('copyPix').textContent='Copiar chave',2000)}catch{}});
+
+// organizador
+function setAdmin(on){document.body.classList.toggle('admin',on);$('login').hidden=on;render()}
+$('entrar').addEventListener('click',async()=>{
+  if(!sb)return;
+  const s=$('senha').value;
+  const {data,error}=await sb.rpc('confere_senha',{p_senha:s});
+  if(error||!data){msg('loginMsg','Senha incorreta.',1);return}
+  senha=s;$('senha').value='';msg('loginMsg','');
+  try{sessionStorage.setItem('bolao-senha',s)}catch{}
+  setAdmin(true);
+});
+$('sair').addEventListener('click',()=>{senha='';try{sessionStorage.removeItem('bolao-senha')}catch{}setAdmin(false)});
+async function adm(fn,args,el,ok){
+  const {error}=await sb.rpc(fn,{p_senha:senha,...args});
+  if(error){msg(el,error.message.includes('senha')?'Senha inválida. Entre de novo.':error.message,1);return false}
+  msg(el,ok);carregar();return true;
+}
+$('salvaCfg').addEventListener('click',async()=>{
+  const p={titulo:$('cTitulo').value.trim(),valor:Number($('cValor').value)||0,pix:$('cPix').value.trim(),sorteio:$('cSorteio').value,concurso:$('cConc').value.trim(),premio:Number($('cPremio').value)||0,resultado:nums($('cRes').value).map(pad).join(' ')};
+  if(await adm('salvar_config',{p},'cfgMsg','Salvo.'))document.querySelectorAll('.admin-only input').forEach(el=>delete el.dataset.sujo);
+});
+$('addJogo').addEventListener('click',async()=>{
+  const n=nums($('novoJogo').value);
+  if(n.length<6||n.length>20){msg('jogoMsg','Informe de 6 a 20 números entre 1 e 60.',1);return}
+  if(await adm('add_jogo',{p_nums:n},'jogoMsg','Jogo adicionado.')){$('novoJogo').value='';delete $('novoJogo').dataset.sujo}
+});
+$('jogos').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-j]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Remover?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕'}},3000);return}
+  adm('del_jogo',{p_id:Number(b.dataset.j)},'jogoMsg','Jogo removido.');
+});
+$('addNome').addEventListener('click',async()=>{
+  const nome=$('novoNome').value.trim();if(!nome)return;
+  if(await adm('add_participante',{p_nome:nome},'nomeMsg','Participante adicionado.')){$('novoNome').value='';delete $('novoNome').dataset.sujo}
+});
+
+// organizador: votação
+$('aToggle').addEventListener('click',()=>adm('set_votacao',{p_aberta:!aberta()},'votMsg',aberta()?'Votação encerrada.':'Votação reaberta.'));
+$('aTop12').addEventListener('click',async e=>{
+  const b=e.currentTarget,t=top12();
+  if(t.length<12){msg('votMsg','Ainda não há 12 números votados.',1);return}
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar: encerrar e cadastrar '+t.map(pad).join(' ');setTimeout(()=>{b.dataset.armed='';b.textContent='Usar os 12 mais votados'},5000);return}
+  b.dataset.armed='';b.textContent='Usar os 12 mais votados';
+  const {data,error}=await sb.rpc('usar_top12',{p_senha:senha});
+  if(error){msg('votMsg',error.message,1);return}
+  msg('votMsg','Votação encerrada. Jogo cadastrado: '+(data||[]).map(pad).join(' '));carregar();
+});
+async function verRegistro(){
+  const {data,error}=await sb.rpc('ver_registro_votos',{p_senha:senha});
+  if(error){msg('votMsg',error.message.includes('senha')?'Senha inválida. Entre de novo.':error.message,1);return}
+  const dt=v=>v?new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'medium'}):'';
+  $('registro').innerHTML=data.length?'<div class="scroll"><table class="stack"><thead><tr><th>Nº</th><th>Nome</th><th>Números</th><th>Data e hora</th><th>Código</th><th>IP</th><th>Navegador</th><th></th></tr></thead><tbody>'+data.map(r=>{
+    const p=ps.find(x=>x.ordem===r.ordem);
+    return '<tr><td data-l="Nº">'+esc(r.ordem)+'</td><td data-l="Nome">'+esc(r.nome)+'</td><td data-l="Números">'+esc((r.nums||[]).map(n=>pad(Number(n))).join(' '))+'</td><td data-l="Data e hora">'+esc(dt(r.votado_em))+'</td><td data-l="Código"><b>'+esc(r.codigo)+'</b></td><td data-l="IP">'+esc(r.ip||'—')+'</td><td data-l="Navegador" class="ua">'+esc(r.navegador||'—')+'</td><td data-l="">'+(p?'<button type="button" class="ghost" data-del="'+p.id+'">Apagar voto</button>':'')+'</td></tr>';
+  }).join('')+'</tbody></table></div>':'<p class="note">Nenhum voto registrado.</p>';
+}
+$('aRegistro').addEventListener('click',verRegistro);
+$('registro').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Apagar voto';b.classList.remove('warn')}},3000);return}
+  if(await adm('apagar_voto',{p_id:Number(b.dataset.del)},'votMsg','Voto apagado. A pessoa pode votar de novo.'))verRegistro();
+});
+
+// início
+render();
+if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){
+  $('setup').hidden=false;$('status').textContent=window.supabase?'':'Não foi possível carregar a biblioteca do banco de dados. Verifique a internet.';
+}else{
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
+  carregar();
+  let tick=0;
+  setInterval(()=>{tick++;if(!document.hidden&&!dlg.open&&!dlgV.open&&(aberta()||tick%2===0))carregar()},10000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregar()});
+  if(senha)sb.rpc('confere_senha',{p_senha:senha}).then(({data})=>{if(data)setAdmin(true);else senha=''});
+}
+}
+</script>
+</body>
+</html>

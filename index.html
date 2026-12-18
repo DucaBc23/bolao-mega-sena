@@ -257,10 +257,6 @@ td.ua{font-size:13px;color:var(--mut);max-width:220px;overflow-wrap:anywhere}
     <div id="vEscolha">
       <h3 id="vNome">Nome</h3>
       <p class="sub" style="margin:4px 0 0" id="vInstr">Escolha exatamente 6 números. O voto não pode ser alterado depois.</p>
-      <div id="vCodBox" hidden>
-        <label for="vCodigo">Código que você recebeu ao votar</label>
-        <input id="vCodigo" placeholder="ex.: K7M2Q9XA" autocapitalize="characters" autocomplete="off" maxlength="12">
-      </div>
       <p class="note" id="vSel" style="font-size:16px;color:var(--ink);font-weight:700">0 de 6 escolhidos</p>
       <div class="pick" id="pick" role="group" aria-label="Escolha 6 números"></div>
       <p class="ip">Ao votar, seu IP e navegador ficam registrados (visíveis só para o organizador).</p>
@@ -466,7 +462,7 @@ $('pick').innerHTML=Array.from({length:60},(_,i)=>'<button type="button" data-n=
 function pintaPick(){
   $('pick').querySelectorAll('button').forEach(b=>{const n=Number(b.dataset.n),old=ja.includes(n),on=old||escolha.includes(n);b.classList.toggle('ja',old);b.setAttribute('aria-pressed',on);b.disabled=old||(!on&&escolha.length>=falta())});
   $('vSel').textContent=(ja.length?'Já votados: '+ja.map(pad).join(' · ')+' — novos: ':'')+escolha.length+' de '+falta()+' escolhidos'+(escolha.length?': '+[...escolha].sort((a,b)=>a-b).map(pad).join(' · '):'');
-  $('vOk').disabled=escolha.length!==falta()||enviando||(ja.length>0&&!$('vCodigo').value.trim());
+  $('vOk').disabled=escolha.length!==falta()||enviando;
 }
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;const n=Number(b.dataset.n);if(ja.includes(n))return;escolha=escolha.includes(n)?escolha.filter(x=>x!==n):escolha.length<falta()?[...escolha,n]:escolha;msg('vMsg','');pintaPick()});
 function abrirVoto(id){
@@ -474,22 +470,19 @@ function abrirVoto(id){
   votante=p;escolha=[];enviando=false;
   ja=(votos[id]?.nums||[]).map(Number).sort((a,b)=>a-b);
   $('vNome').textContent=(ja.length?'Completar voto: ':'Votar: ')+p.nome;
-  $('vInstr').textContent=ja.length?'Seus '+ja.length+' números já votados estão mantidos. Escolha mais '+falta()+' e digite o código que recebeu quando votou.':'Escolha exatamente '+TOTAL+' números. O voto não pode ser alterado depois.';
-  $('vCodBox').hidden=!ja.length;$('vCodigo').value='';
+  $('vInstr').textContent=ja.length?'Seus '+ja.length+' números já votados estão marcados e mantidos. Escolha mais '+falta()+'.':'Escolha exatamente '+TOTAL+' números. O voto não pode ser alterado depois.';
   $('vOk').textContent=ja.length?'Completar voto':'Confirmar voto';
   $('vEscolha').hidden=false;$('vRecibo').hidden=true;msg('vMsg','');
   pintaPick();dlgV.showModal();
 }
 $('vCancel').addEventListener('click',()=>dlgV.close());
-$('vCodigo').addEventListener('input',()=>{msg('vMsg','');pintaPick()});
 $('rFechar').addEventListener('click',()=>dlgV.close());
 $('vForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!sb||escolha.length!==falta()||enviando)return;
   enviando=true;pintaPick();msg('vMsg','Registrando voto…');
   const novos=[...escolha].sort((a,b)=>a-b),ns=[...ja,...novos].sort((a,b)=>a-b);
-  const args={p_id:votante.id,p_nums:novos};if(ja.length)args.p_codigo=$('vCodigo').value.trim().toUpperCase();
-  const {data,error}=await sb.rpc('votar',args);
+  const {data,error}=await sb.rpc('votar',{p_id:votante.id,p_nums:novos});
   enviando=false;
   if(error){msg('vMsg',error.message||'Não deu certo. Tente de novo.',1);pintaPick();carregar();return}
   $('rNome').textContent=votante.nome;

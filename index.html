@@ -86,6 +86,28 @@ textarea#wa{min-height:140px;margin-top:10px;display:none}
 #status{font-size:14px;color:var(--mut);margin:0 0 10px}
 @media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.volante{max-width:420px}}
 @media(max-width:480px){ol#lista li{grid-template-columns:2em minmax(0,1fr)}.st{grid-column:2;justify-content:flex-start}}
+#impressao{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  :root{color-scheme:light}
+  body{background:#fff;color:#111;font-size:11pt}
+  body>*:not(#impressao){display:none!important}
+  #impressao{display:block;color:#111}
+  #impressao h1{font-size:20pt;margin:0 0 2pt}
+  #impressao h2{font-size:13pt;margin:14pt 0 6pt;break-after:avoid}
+  #impressao .dt{color:#555;margin:0 0 8pt}
+  #impressao table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #impressao th,#impressao td{border-bottom:1px solid #ccc;padding:3pt 5pt;text-align:left;vertical-align:top}
+  #impressao th{background:#eee}
+  #impressao tr{break-inside:avoid}
+  #impressao .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6pt}
+  #impressao .kpi div{border:1px solid #ccc;border-radius:6pt;padding:6pt}
+  #impressao .kpi b{display:block;font-size:16pt}
+  #impressao .bolas{display:flex;flex-wrap:wrap;gap:5pt}
+  #impressao .bolas span{border:1.5pt solid #111;border-radius:50%;width:26pt;height:26pt;display:grid;place-items:center;font-weight:800}
+  #impressao .rk{display:grid;grid-template-columns:repeat(6,1fr);gap:2pt 10pt;font-size:9.5pt}
+  #impressao .rk .in{font-weight:800}
+}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .admin-only{display:none}body.admin .admin-only{display:revert}
 #setup{background:#fff3cd;color:#5c4400;padding:14px 20px;font-weight:600}
@@ -176,6 +198,7 @@ td.ua{font-size:13px;color:var(--mut);max-width:220px;overflow-wrap:anywhere}
         <p class="sub">Quem já pagou escolhe 6 números (quem votou em 3 completa com mais 3). Os 12 mais votados entram no volante principal. Em caso de empate, vale o menor número.</p>
         <p class="note" id="vConta"></p>
         <div class="rank" id="ranking"></div>
+        <div class="row"><button type="button" class="ghost" id="imprimir">🖨️ Imprimir relatório do bolão</button></div>
         <p class="ip">O IP e o navegador de quem vota ficam registrados e só o organizador os vê. Servem para conferir votos em caso de dúvida.</p>
 
         <h3 style="font-size:17px;margin-top:18px">Conferir um código</h3>
@@ -235,6 +258,7 @@ td.ua{font-size:13px;color:var(--mut);max-width:220px;overflow-wrap:anywhere}
     </aside>
   </div>
 </div></main>
+<div id="impressao"></div>
 
 <dialog id="dlg">
   <form method="dialog" id="dlgForm">
@@ -550,6 +574,29 @@ $('addNome').addEventListener('click',async()=>{
   if(await adm('add_participante',{p_nome:nome},'nomeMsg','Participante adicionado.')){$('novoNome').value='';delete $('novoNome').dataset.sujo}
 });
 
+// relatório para impressão
+function relatorio(){
+  const r=ranking(),t12=top12(),pagos=ps.filter(p=>p.pago),vt=ps.filter(p=>votos[p.id]);
+  const n6=vt.filter(p=>(votos[p.id].nums||[]).length>=6).length,nv=ps.filter(p=>p.pago&&!votos[p.id]);
+  const corte=r[11]?.v,valor=Number(cfg.valor)||0;
+  const kpi=(l,v)=>'<div>'+l+'<b>'+v+'</b></div>';
+  const linhas=ps.map(p=>{const v=votos[p.id],ns=(v?.nums||[]).map(Number).sort((a,b)=>a-b);
+    const sit=!p.pago?'Não pagou':!v?'Não votou':ns.length>=6?'6 números':ns.length+' números';
+    return '<tr><td>'+p.n+'</td><td>'+esc(p.nome)+'</td><td>'+(p.pago?'Sim'+(p.pago_em?' ('+new Date(p.pago_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+')':''):'Não')+'</td><td>'+(ns.map(pad).join(' · ')||'—')+'</td><td>'+sit+'</td></tr>'}).join('');
+  $('impressao').innerHTML=
+    '<h1>'+esc(cfg.titulo||'Bolão Mega-Sena')+' — relatório</h1>'+
+    '<p class="dt">Gerado em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+' · votação '+(aberta()?'aberta (parcial)':'encerrada')+(cfg.concurso?' · concurso '+esc(cfg.concurso):'')+(cfg.sorteio?' · sorteio '+new Date(cfg.sorteio+'T12:00').toLocaleDateString('pt-BR'):'')+'</p>'+
+    '<div class="kpi">'+kpi('Participantes',ps.length)+kpi('Pagaram',pagos.length)+kpi('Votaram',vt.length)+kpi(valor?'Arrecadado':'Votos com 6 números',valor?brl(valor*pagos.length):n6)+'</div>'+
+    '<h2>Os 12 mais votados'+(aberta()?' (parcial)':'')+'</h2><div class="bolas">'+(t12.map(n=>'<span>'+pad(n)+'</span>').join('')||'—')+'</div>'+
+    (corte!=null?'<p class="dt" style="margin-top:6pt">Corte em '+corte+' votos. Em caso de empate, vale o menor número.</p>':'')+
+    (jogos.length?'<h2>Jogos cadastrados</h2><table><tr><th>#</th><th>Números</th></tr>'+jogos.map((j,i)=>'<tr><td>'+(i+1)+'</td><td>'+(j.nums||[]).map(pad).join(' · ')+'</td></tr>').join('')+'</table>':'')+
+    (cfg.resultado?'<h2>Resultado</h2><p>'+esc(cfg.resultado)+'</p>':'')+
+    '<h2>Votação</h2><p>'+vt.length+' de '+pagos.length+' pagantes votaram; '+n6+' com 6 números e '+(vt.length-n6)+' com menos.'+(nv.length?' Não votaram: '+nv.map(p=>esc(p.nome)).join(', ')+'.':'')+'</p>'+
+    '<h2>Ranking dos números</h2><div class="rk">'+r.map((x,i)=>'<div'+(i<12?' class="in"':'')+'>'+(i+1)+'º · '+pad(x.n)+' — '+x.v+'</div>').join('')+'</div>'+
+    '<h2>Participantes</h2><table><tr><th>Nº</th><th>Nome</th><th>Pagou</th><th>Números votados</th><th>Situação</th></tr>'+linhas+'</table>';
+}
+$('imprimir').addEventListener('click',()=>{relatorio();window.print()});
+window.addEventListener('beforeprint',relatorio);
 // organizador: votação
 $('aToggle').addEventListener('click',()=>adm('set_votacao',{p_aberta:!aberta()},'votMsg',aberta()?'Votação encerrada.':'Votação reaberta.'));
 $('aTop12').addEventListener('click',async e=>{
